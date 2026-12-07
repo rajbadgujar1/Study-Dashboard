@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Raj's Study Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="workspace-shell">
+        <!-- Left Quote Rail -->
+        <aside class="quote-rail" aria-label="Consistency quote">
+            <div class="quote-card">
+                <div class="quote-card-top">
+                    <span class="quote-label">DISCIPLINE</span>
+                    <div class="quote-controls">
+                        <button id="autoQuoteToggleBtn" class="quote-action-btn is-active" type="button" aria-pressed="true" title="Toggle auto-rotation">Auto</button>
+                        <button id="nextLeftQuoteBtn" class="quote-action-btn" type="button" title="Next quote">Next</button>
+                    </div>
+                </div>
+                <blockquote id="leftQuoteText" class="quote-text"></blockquote>
+                <cite id="leftQuoteAuthor" class="quote-author"></cite>
+            </div>
+        </aside>
+
+        <!-- Center Primary Workspace -->
+        <main class="workspace-main">
+            <header class="dashboard-header">
+                <div class="header-title-group">
+                    <span class="telemetry-tag">FOCUS WORKSPACE</span>
+                    <h1>Study &amp; Exam Dashboard</h1>
+                </div>
+
+                <nav class="tab-nav" role="tablist" aria-label="Workspace views">
+                    <button class="tab-btn is-active" id="tabBtnFocus" data-tab="focus" role="tab" aria-selected="true" aria-controls="panel-focus" type="button">
+                        <span class="tab-key">1</span>
+                        <span class="tab-name">Focus</span>
+                        <span id="tabTimerBadge" class="tab-timer-badge" hidden></span>
+                    </button>
+                    <button class="tab-btn" id="tabBtnAnalytics" data-tab="analytics" role="tab" aria-selected="false" aria-controls="panel-analytics" type="button">
+                        <span class="tab-key">2</span>
+                        <span class="tab-name">Analytics</span>
+                    </button>
+                    <button class="tab-btn" id="tabBtnHistory" data-tab="history" role="tab" aria-selected="false" aria-controls="panel-history" type="button">
+                        <span class="tab-key">3</span>
+                        <span class="tab-name">History</span>
+                    </button>
+                    <button class="tab-btn" id="tabBtnTasks" data-tab="tasks" role="tab" aria-selected="false" aria-controls="panel-tasks" type="button">
+                        <span class="tab-key">4</span>
+                        <span class="tab-name">Tasks &amp; Subjects</span>
+                    </button>
+                </nav>
+
+                <div class="header-utility">
+                    <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="Toggle dark or light mode">◐ Light</button>
+                    <div class="clock-readout">
+                        <span class="clock-label">LOCAL TIME</span>
+                        <p id="clock">00:00:00</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB 1: FOCUS -->
+            <section id="panel-focus" class="tab-panel is-active" role="tabpanel" aria-labelledby="tabBtnFocus">
+                <!-- Compact Exam Countdown Strip -->
+                <div class="exam-strip" aria-label="Exam Countdowns">
+                    <div class="exam-strip-row">
+                        <div class="exam-strip-left">
+                            <span class="exam-strip-label">EXAMS</span>
+                            <div id="examChips" class="exam-chips"></div>
+                        </div>
+                        <button id="toggleExamFormBtn" class="pill-btn pill-btn--ghost" type="button" aria-expanded="false">+ Add</button>
+                    </div>
+                    <form id="examForm" class="exam-form" hidden>
+                        <input type="text" id="examNameInput" placeholder="Exam or practical name" maxlength="40" required />
+                        <input type="date" id="examDateInput" required />
+                        <button id="saveExamBtn" class="pill-btn pill-btn--primary" type="submit">Save</button>
+                    </form>
+                </div>
+
+                <!-- Analog Clock Focus Timer -->
+                <section class="card timer-card">
+                    <div class="daily-goal-track" aria-hidden="true">
+                        <div id="dailyGoalBar" class="daily-goal-fill"></div>
+                    </div>
+
+                    <div class="card-header">
+                        <div class="card-title-row">
+                            <h2>Focus Timer</h2>
+                            <span class="card-indicator" aria-hidden="true"></span>
+                        </div>
+                        <div class="daily-goal-control">
+                            <span id="dailyGoalSummary" class="goal-summary">0.0h / 3h</span>
+                            <label class="goal-input-wrap" for="dailyGoalInput">
+                                <span>Goal</span>
+                                <input type="number" id="dailyGoalInput" min="0.5" max="16" step="0.5" value="3" aria-label="Daily goal in hours" />
+                                <span>h</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="focus-layout">
+                        <div class="dial-stage">
+                            <div class="dial-wrap">
+                                <svg class="clock-dial" viewBox="0 0 240 240" width="240" height="240" aria-hidden="true">
+                                    <circle class="dial-outer-ring" cx="120" cy="120" r="114" />
+                                    <g id="dialTicks"></g>
+                                    <circle class="dial-track" cx="120" cy="120" r="96" />
+                                    <circle id="dialProgressArc" class="dial-progress" cx="120" cy="120" r="96" />
+                                    <g id="dialHandGroup" class="dial-hand-group">
+                                        <line class="dial-hand" x1="120" y1="120" x2="120" y2="28" />
+                                        <circle class="dial-hand-tip" cx="120" cy="28" r="2.5" />
+                                        <circle class="dial-center-cap" cx="120" cy="120" r="3" />
+                                    </g>
+                                </svg>
+
+                                <div class="dial-readout">
+                                    <span id="timerModeLabel" class="timer-mode-label">FOCUS</span>
+                                    <div id="timer">25:00</div>
+                                    <span id="timerStatusMsg" class="timer-status-msg" aria-live="polite">SPACE START · R RESET</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="focus-side">
+                            <div class="preset-row" role="group" aria-label="Timer presets">
+                                <button class="pill-btn preset-btn" data-minutes="15" data-mode="focus" type="button">15m</button>
+                                <button class="pill-btn preset-btn is-active" data-minutes="25" data-mode="focus" type="button">25m</button>
+                                <button class="pill-btn preset-btn" data-minutes="50" data-mode="focus" type="button">50m</button>
+                                <button class="pill-btn preset-btn" data-minutes="5" data-mode="break" type="button">Break (5m)</button>
+                            </div>
+
+                            <div class="timer-controls">
+                                <div class="adjust-group">
+                                    <button id="minus5Btn" class="pill-btn pill-btn--ghost" type="button" title="Subtract 5 minutes">-5m</button>
+                                    <button id="plus5Btn" class="pill-btn pill-btn--ghost" type="button" title="Add 5 minutes">+5m</button>
+                                </div>
+                                <div class="buttons">
+                                    <button id="startBtn" type="button">Start</button>
+                                    <button id="pauseBtn" type="button">Pause</button>
+                                    <button id="resetBtn" type="button">Reset</button>
+                                    <button id="logSessionBtn" class="btn-log" type="button">Log Session</button>
+                                </div>
+                            </div>
+
+                            <div class="focus-meta-row">
+                                <input type="text" id="focusLabelInput" placeholder="Focusing on..." maxlength="80" />
+                                <div class="subject-tags-wrap">
+                                    <div id="subjectTags" class="subject-tags" role="group" aria-label="Subject tag"></div>
+                                    <button id="quickAddSubjectBtn" class="tag-add-btn" type="button" title="Add custom subject" aria-expanded="false">+</button>
+                                </div>
+                                <form id="quickSubjectForm" class="quick-subject-form" hidden>
+                                    <input type="text" id="quickSubjectInput" placeholder="New subject (max 24 chars)" maxlength="24" />
+                                    <button class="pill-btn pill-btn--primary" type="submit">Add</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <!-- TAB 2: ANALYTICS -->
+            <section id="panel-analytics" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnAnalytics" hidden>
+                <section class="card telemetry-card">
+                    <div class="card-header">
+                        <div class="card-title-row">
+                            <h2>6-Month Focus Telemetry</h2>
+                            <span class="card-indicator" aria-hidden="true"></span>
+                        </div>
+                        <span class="window-badge">180D ROLLING</span>
+                    </div>
+
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <span class="stat-label">6-MONTH HOURS</span>
+                            <span id="statTotalHours" class="stat-value">0.0h</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">ACTIVE DAYS</span>
+                            <span id="statActiveDays" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">CURRENT STREAK</span>
+                            <span id="statStreak" class="stat-value">0d</span>
+                        </div>
+                    </div>
+
+                    <div class="heatmap-container">
+                        <div class="heatmap-scroll">
+                            <div id="heatmapMonths" class="heatmap-months" aria-hidden="true"></div>
+                            <div class="heatmap-body">
+                                <div class="heatmap-weekdays" aria-hidden="true">
+                                    <span></span>
+                                    <span>Mon</span>
+                                    <span></span>
+                                    <span>Wed</span>
+                                    <span></span>
+                                    <span>Fri</span>
+                                    <span></span>
+                                </div>
+                                <div id="heatmapGrid" class="heatmap-grid" role="grid" aria-label="26-week focus heatmap"></div>
+                            </div>
+                        </div>
+                        <div class="heatmap-footer">
+                            <span class="heatmap-caption">26-week daily focus intensity</span>
+                            <div class="heatmap-legend" aria-hidden="true">
+                                <span>Less</span>
+                                <i class="legend-cell lvl-0"></i>
+                                <i class="legend-cell lvl-1"></i>
+                                <i class="legend-cell lvl-2"></i>
+                                <i class="legend-cell lvl-3"></i>
+                                <i class="legend-cell lvl-4"></i>
+                                <span>More</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <section class="subject-hours-section" aria-label="Subject Hours breakdown">
+                        <div class="subject-hours-header">
+                            <span class="subject-hours-heading">SUBJECT HOURS</span>
+                            <div class="subject-hours-controls">
+                                <span id="subjectTotalSummary" class="subject-total-summary">0.0h total</span>
+                                <select id="analyticsMonthFilter" aria-label="Filter subject hours by month">
+                                    <option value="all">All 6 Months</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="subjectHoursGrid" class="subject-hours-grid"></div>
+                    </section>
+                </section>
+            </section>
+
+            <!-- TAB 3: HISTORY -->
+            <section id="panel-history" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnHistory" hidden>
+                <section class="card history-card">
+                    <div class="card-header">
+                        <div class="card-title-row">
+                            <h2>Session History</h2>
+                            <span class="card-indicator" aria-hidden="true"></span>
+                        </div>
+                        <span id="historyStatusMsg" class="window-badge" aria-live="polite">180D LOG</span>
+                    </div>
+
+                    <div class="history-toolbar">
+                        <div class="history-filters">
+                            <select id="historyMonthFilter" aria-label="Filter sessions by month">
+                                <option value="all">All 6 Months</option>
+                            </select>
+                            <select id="historySubjectFilter" aria-label="Filter sessions by subject">
+                                <option value="all">All Subjects</option>
+                            </select>
+                        </div>
+                        <div class="history-actions">
+                            <button id="exportHistoryBtn" class="pill-btn pill-btn--ghost" type="button">Export JSON</button>
+                            <button id="importHistoryBtn" class="pill-btn pill-btn--ghost" type="button">Import JSON</button>
+                            <input id="importHistoryInput" type="file" accept=".json,application/json" hidden />
+                            <button id="clearHistoryBtn" class="pill-btn pill-btn--danger" type="button">Clear</button>
+                        </div>
+                    </div>
+
+                    <ul id="sessionHistoryList" class="session-history-list"></ul>
+                </section>
+            </section>
+
+            <!-- TAB 4: TASKS & SUBJECTS -->
+            <section id="panel-tasks" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnTasks" hidden>
+                <div class="tasks-subjects-grid">
+                    <section class="card tasks-card">
+                        <div class="card-header">
+                            <div class="card-title-row">
+                                <h2>Today's Tasks</h2>
+                                <span class="card-indicator" aria-hidden="true"></span>
+                            </div>
+                        </div>
+                        <div class="input-row">
+                            <input type="text" id="taskInput" placeholder="e.g., Solve 3 CodeChef problems" />
+                            <button id="addTaskBtn" type="button">Add</button>
+                        </div>
+                        <ul id="taskList"></ul>
+                    </section>
+
+                    <section class="card subject-manager-card">
+                        <div class="card-header">
+                            <div class="card-title-row">
+                                <h2>Subject Manager</h2>
+                                <span class="card-indicator" aria-hidden="true"></span>
+                            </div>
+                            <span id="subjectManagerStatus" class="window-badge" aria-live="polite">CUSTOM TAGS</span>
+                        </div>
+                        <form id="subjectManagerForm" class="input-row">
+                            <input type="text" id="subjectInput" placeholder="Add custom subject (max 24 chars)" maxlength="24" />
+                            <button id="addSubjectBtn" type="submit">Add</button>
+                        </form>
+                        <ul id="subjectManagerList" class="subject-manager-list"></ul>
+                    </section>
+                </div>
+            </section>
+        </main>
+
+        <!-- Right Utility Rail: Today's Pulse & Quick Scratchpad -->
+        <aside class="pulse-rail" aria-label="Today's study pulse and scratchpad">
+            <div class="side-card">
+                <div class="side-card-top">
+                    <span class="side-card-label">TODAY'S PULSE</span>
+                    <span id="pulseDateLabel" class="side-card-meta"></span>
+                </div>
+                <div class="pulse-grid">
+                    <div class="pulse-item">
+                        <span class="pulse-label">FOCUSED</span>
+                        <span id="pulseTodayHours" class="pulse-value">0.0h</span>
+                    </div>
+                    <div class="pulse-item">
+                        <span class="pulse-label">SESSIONS</span>
+                        <span id="pulseTodaySessions" class="pulse-value">0</span>
+                    </div>
+                    <div class="pulse-item">
+                        <span class="pulse-label">TASKS</span>
+                        <span id="pulseTasksDone" class="pulse-value">0 / 0</span>
+                    </div>
+                    <div class="pulse-item">
+                        <span class="pulse-label">TOP TAG</span>
+                        <span id="pulseTopSubject" class="pulse-value">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="side-card">
+                <div class="side-card-top">
+                    <span class="side-card-label">SCRATCHPAD</span>
+                    <button id="clearScratchpadBtn" class="quote-action-btn" type="button" title="Clear notes">Clear</button>
+                </div>
+                <textarea id="scratchpadInput" class="scratchpad-input" rows="6" placeholder="Quick formulas, edge cases, or reminders..."></textarea>
+            </div>
+        </aside>
+    </div>
+
+    <div id="heatmapTooltip" class="heatmap-tooltip" role="tooltip" hidden></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
